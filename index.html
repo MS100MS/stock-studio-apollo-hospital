@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apollo Hospitals Enterprise Limited - Financial Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        :root {
+            /* Dark Theme Colors */
+            --dark-bg-primary: #0f172a;
+            --dark-bg-secondary: #1e293b;
+            --dark-bg-card: #334155;
+            --dark-text-primary: #f1f5f9;
+            --dark-text-secondary: #cbd5e1;
+            --dark-accent-blue: #3b82f6;
+            --dark-accent-yellow: #fbbf24;
+            --dark-accent-white: #ffffff;
+            --dark-border: #475569;
+            
+            /* Light Theme Colors */
+            --light-bg-primary: #f8fafc;
+            --light-bg-secondary: #e2e8f0;
+            --light-bg-card: #ffffff;
+            --light-text-primary: #1e293b;
+            --light-text-secondary: #475569;
+            --light-accent-olive: #6b7280;
+            --light-accent-green: #10b981;
+            --light-border: #cbd5e1;
+            
+            /* Common */
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg-primary);
+            color: var(--dark-text-primary);
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+        
+        body.light-theme {
+            background-color: var(--light-bg-primary);
+            color: var(--light-text-primary);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .header {
+            background-color: var(--dark-bg-secondary);
+            padding: 20px 0;
+            border-bottom: 1px solid var(--dark-border);
+            transition: var(--transition);
+        }
+        
+        .light-theme .header {
+            background-color: var(--light-bg-secondary);
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            background-color: var(--dark-accent-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .light-theme .logo {
+            background-color: var(--light-accent-green);
+        }
+        
+        .company-info h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .company-info p {
+            color: var(--dark-text-secondary);
+            font-size: 14px;
+        }
+        
+        .light-theme .company-info p {
+            color: var(--light-text-secondary);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toggle-label {
+            font-size: 14px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: var(--dark-bg-card);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .light-theme .toggle-switch {
+            background-color: var(--light-bg-card);
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 26px;
+            height: 26px;
+            background-color: var(--dark-accent-yellow);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .toggle-switch.active .toggle-slider {
+            left: calc(100% - 28px);
+            background-color: var(--light-accent-green);
+        }
+        
+        /* CMP vs NAV Widget */
+        .cmp-nav-widget {
+            background-color: var(--dark-bg-card);
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            box-shadow: var(--shadow);
+            min-width: 300px;
+            transition: var(--transition);
+        }
+        
+        .light-theme .cmp-nav-widget {
+            background-color: var(--light-bg-card);
+        }
+        
+        .cmp-nav-widget h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--dark-accent-yellow);
+        }
+        
+        .light-theme .cmp-nav-widget h3 {
+            color: var(--light-accent-green);
+        }
+        
+        .cmp-nav-values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .value-box {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: var(--dark-bg-secondary);
+        }
+        
+        .light-theme .value-box {
+            background-color: var(--light-bg-secondary);
+        }
+        
+        .value-label {
+            font-size: 12px;
+            color: var(--dark-text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .light-theme .value-label {
+            color: var(--light-text-secondary);
+        }
+        
+        .value-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--dark-accent-blue);
+        }
+        
+        .light-theme .value-number {
+            color: var(--light-accent-olive);
+        }
+        
+        .valuation-status {
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .status-premium {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .status-discount {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        
+        .status-fair {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background-color: var(--dark-bg-secondary);
+            border-radius: var(--radius);
+            padding: 5px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            transition: var(--transition);
+        }
+        
+        .light-theme .nav-tabs {
+            background-color: var(--light-bg-secondary);
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .tab:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .tab.active {
+            background-color: var(--dark-accent-blue);
+            color: white;
+        }
+        
+        .light-theme .tab.active {
+            background-color: var(--light-accent-green);
+            color: white;
+        }
+        
+        /* Main Content */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        /* Cards */
+        .card {
+            background-color: var(--dark-bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .light-theme .card {
+            background-color: var(--light-bg-card);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .light-theme .card-header {
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            color: var(--dark-accent-blue);
+        }
+        
+        .light-theme .card-title {
+            color: var(--light-accent-green);
+        }
+        
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--dark-text-secondary);
+        }
+        
+        .light-theme .card-subtitle {
+            color: var(--light-text-secondary);
+        }
+        
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: 12px 15px;
+            background-color: var(--dark-bg-secondary);
+            color: var(--dark-text-primary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .light-theme .data-table th {
+            background-color: var(--light-bg-secondary);
+            color: var(--light-text-primary);
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .light-theme .data-table td {
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .positive {
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        
+        .highlight {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        
+        .light-theme .highlight {
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+        
+        /* Charts */
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        /* Stats Boxes */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: var(--dark-bg-secondary);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .light-theme .stat-box {
+            background-color: var(--light-bg-secondary);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--dark-accent-yellow);
+        }
+        
+        .light-theme .stat-value {
+            color: var(--light-accent-olive);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--dark-text-secondary);
+        }
+        
+        .light-theme .stat-label {
+            color: var(--light-text-secondary);
+        }
+        
+        .stat-change {
+            font-size: 14px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Expansion Plan */
+        .expansion-plan {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .expansion-card {
+            background-color: var(--dark-bg-secondary);
+            border-radius: var(--radius);
+            padding: 20px;
+            border-left: 4px solid var(--dark-accent-blue);
+        }
+        
+        .light-theme .expansion-card {
+            background-color: var(--light-bg-secondary);
+            border-left: 4px solid var(--light-accent-green);
+        }
+        
+        .expansion-card h4 {
+            margin-bottom: 10px;
+            color: var(--dark-accent-blue);
+        }
+        
+        .light-theme .expansion-card h4 {
+            color: var(--light-accent-green);
+        }
+        
+        /* Regional Performance */
+        .regional-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .regional-card {
+            background-color: var(--dark-bg-secondary);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .light-theme .regional-card {
+            background-color: var(--light-bg-secondary);
+        }
+        
+        .regional-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+        
+        .light-theme .regional-header {
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .regional-title {
+            font-size: 18px;
+            color: var(--dark-accent-blue);
+        }
+        
+        .light-theme .regional-title {
+            color: var(--light-accent-green);
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--dark-bg-secondary);
+            padding: 20px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--dark-border);
+            text-align: center;
+            font-size: 14px;
+            color: var(--dark-text-secondary);
+            transition: var(--transition);
+        }
+        
+        .light-theme .footer {
+            background-color: var(--light-bg-secondary);
+            border-top: 1px solid var(--light-border);
+            color: var(--light-text-secondary);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .cmp-nav-widget {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">A</div>
+                    <div class="company-info">
+                        <h1>Apollo Hospitals Enterprise Limited</h1>
+                        <p>CIN: L85110TN1979PLC008035 | BSE: 508869 | NSE: APOLLOHOSP | ISIN: INE437A01024</p>
+                        <p>Investor Presentation - Financial Results for Q2 & H1 FY26 (Ended Sep 30, 2025)</p>
+                    </div>
+                </div>
+                
+                <div class="header-controls">
+                    <div class="theme-toggle">
+                        <span class="toggle-label">Dark</span>
+                        <div class="toggle-switch" id="themeToggle">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <span class="toggle-label">Light</span>
+                    </div>
+                    
+                    <div class="cmp-nav-widget">
+                        <h3><i class="fas fa-chart-line"></i> CMP vs NAV Analysis (As of Dec 23, 2025)</h3>
+                        <div class="cmp-nav-values">
+                            <div class="value-box">
+                                <div class="value-label">Current Market Price (CMP)</div>
+                                <div class="value-number" id="cmpValue">₹ 7,074</div>
+                            </div>
+                            <div class="value-box">
+                                <div class="value-label">Net Asset Value (NAV)*</div>
+                                <div class="value-number" id="navValue">₹ 5,820</div>
+                            </div>
+                        </div>
+                        <div class="valuation-status status-premium" id="valuationStatus">
+                            Trading at 21.5% Premium
+                        </div>
+                        <p style="font-size: 11px; margin-top: 8px; color: var(--dark-text-secondary);">*NAV based on H1 FY26 financials</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Navigation Tabs -->
+    <div class="container">
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="overview">Overview</div>
+            <div class="tab" data-tab="financials">Financial Performance</div>
+            <div class="tab" data-tab="segments">Business Segments</div>
+            <div class="tab" data-tab="expansion">Expansion Plan</div>
+            <div class="tab" data-tab="regional">Regional Performance</div>
+        </div>
+    </div>
+    
+    <!-- Main Dashboard Content -->
+    <main class="container dashboard-content">
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Financial Performance Snapshot</h2>
+                        <p class="card-subtitle">Q2 FY26 & H1 FY26 Highlights</p>
+                    </div>
+                    <div class="period-selector">
+                        <button class="period-btn active" data-period="q2">Q2 FY26</button>
+                        <button class="period-btn" data-period="h1">H1 FY26</button>
+                    </div>
+                </div>
+                
+                <!-- Q2 FY26 Snapshot -->
+                <div class="period-content active" id="q2-snapshot">
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 63,035 M</div>
+                            <div class="stat-label">Consolidated Revenue</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 13% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 9,412 M</div>
+                            <div class="stat-label">Consolidated EBITDA</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 15% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 4,772 M</div>
+                            <div class="stat-label">Consolidated PAT</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 26% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">14.9%</div>
+                            <div class="stat-label">Consolidated EBITDA Margin</div>
+                            <div class="stat-change">+10 bps YoY</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="revenueChartQ2"></canvas>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; margin-bottom: 15px;">Segment Performance - Q2 FY26</h3>
+                    <div class="grid-3">
+                        <div class="expansion-card">
+                            <h4>Healthcare Services</h4>
+                            <p><strong>Revenue:</strong> ₹ 31,690 M <span class="positive">(+9%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 7,810 M <span class="positive">(+8%)</span></p>
+                            <p><strong>Margin:</strong> 24.6%</p>
+                            <p><strong>PAT:</strong> ₹ 4,101 M <span class="positive">(+13%)</span></p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Digital Health & Pharmacy (HealthCo)</h4>
+                            <p><strong>Revenue:</strong> ₹ 26,606 M <span class="positive">(+17%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 1,102 M</p>
+                            <p><strong>Margin:</strong> 4.1%</p>
+                            <p><strong>Platform GMV:</strong> ₹ 7,230 Cr <span class="positive">(+16%)</span></p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Diagnostics & Retail Health (AHLL)</h4>
+                            <p><strong>Revenue:</strong> ₹ 4,739 M <span class="positive">(+17%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 500 M <span class="positive">(+21%)</span></p>
+                            <p><strong>Margin:</strong> 10.6%</p>
+                            <p><strong>EBIT:</strong> ₹ 136 M</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- H1 FY26 Snapshot -->
+                <div class="period-content" id="h1-snapshot" style="display: none;">
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 121,456 M</div>
+                            <div class="stat-label">Consolidated Revenue</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 14% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 17,931 M</div>
+                            <div class="stat-label">Consolidated EBITDA</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 20% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 9,100 M</div>
+                            <div class="stat-label">Consolidated PAT</div>
+                            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 33% YoY Growth</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">14.8%</div>
+                            <div class="stat-label">Consolidated EBITDA Margin</div>
+                            <div class="stat-change">+80 bps YoY</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="revenueChartH1"></canvas>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; margin-bottom: 15px;">Segment Performance - H1 FY26</h3>
+                    <div class="grid-3">
+                        <div class="expansion-card">
+                            <h4>Healthcare Services</h4>
+                            <p><strong>Revenue:</strong> ₹ 61,042 M <span class="positive">(+10%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 14,988 M <span class="positive">(+12%)</span></p>
+                            <p><strong>Margin:</strong> 24.6%</p>
+                            <p><strong>PAT:</strong> ₹ 7,940 M <span class="positive">(+15%)</span></p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Digital Health & Pharmacy (HealthCo)</h4>
+                            <p><strong>Revenue:</strong> ₹ 51,324 M <span class="positive">(+18%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 2,040 M</p>
+                            <p><strong>Margin:</strong> 4.0%</p>
+                            <p><strong>PAT:</strong> ₹ 1,300 M</p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Diagnostics & Retail Health (AHLL)</h4>
+                            <p><strong>Revenue:</strong> ₹ 9,090 M <span class="positive">(+18%)</span></p>
+                            <p><strong>EBITDA:</strong> ₹ 903 M <span class="positive">(+25%)</span></p>
+                            <p><strong>Margin:</strong> 9.9%</p>
+                            <p><strong>EBIT:</strong> ₹ 207 M</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Hospital Capacity & Operations</h2>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-value">73</div>
+                            <div class="stat-label">Hospitals</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">10,200</div>
+                            <div class="stat-label">Capacity Beds</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">9,483</div>
+                            <div class="stat-label">Operational Beds</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">69%</div>
+                            <div class="stat-label">Occupancy Rate (Q2 FY26)</div>
+                        </div>
+                    </div>
+                    <div class="stats-container" style="margin-top: 10px;">
+                        <div class="stat-box">
+                            <div class="stat-value">45</div>
+                            <div class="stat-label">Owned Hospitals</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">Managed Hospitals</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">22</div>
+                            <div class="stat-label">Day Surgery & Cradle</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Overseas Hospitals</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px;"><strong>Largest Pan India Hospital Chain</strong> with presence in 73 hospitals across India and overseas (Bahrain, Bangladesh)</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Key Operational Metrics - Q2 FY26</h2>
+                    </div>
+                    <table class="data-table">
+                        <tr>
+                            <td>In-patients</td>
+                            <td>162,928</td>
+                            <td class="positive">+2% YoY</td>
+                        </tr>
+                        <tr>
+                            <td>Average Revenue per IP Patient</td>
+                            <td>₹ 173,318</td>
+                            <td class="positive">+9% YoY</td>
+                        </tr>
+                        <tr>
+                            <td>Outpatient Volume</td>
+                            <td>618,743</td>
+                            <td class="positive">+5.1% YoY</td>
+                        </tr>
+                        <tr>
+                            <td>Average Length of Stay (ALOS)</td>
+                            <td>3.14 days</td>
+                            <td class="negative">-6.3% YoY</td>
+                        </tr>
+                        <tr>
+                            <td>Healthcare Services ROCE</td>
+                            <td>30.3%</td>
+                            <td class="positive">Efficient</td>
+                        </tr>
+                        <tr>
+                            <td>Debt to Equity Ratio</td>
+                            <td>0.68</td>
+                            <td class="positive">Healthy</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financials Tab -->
+        <div class="tab-content" id="financials" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Consolidated Financials - Q2 FY26 vs Q2 FY25</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Financial Metric</th>
+                            <th>Healthcare Services</th>
+                            <th>Diagnostics & Retail Health</th>
+                            <th>Digital Health & Pharmacy</th>
+                            <th>Consolidated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight">
+                            <td>Total Revenues (₹ Mio)</td>
+                            <td>31,690</td>
+                            <td>4,739</td>
+                            <td>26,606</td>
+                            <td>63,035</td>
+                        </tr>
+                        <tr>
+                            <td>YoY Growth</td>
+                            <td class="positive">9%</td>
+                            <td class="positive">17%</td>
+                            <td class="positive">17%</td>
+                            <td class="positive">13%</td>
+                        </tr>
+                        <tr>
+                            <td>EBITDA (Post Ind AS) (₹ Mio)</td>
+                            <td>7,810</td>
+                            <td>500</td>
+                            <td>1,102</td>
+                            <td>9,412</td>
+                        </tr>
+                        <tr>
+                            <td>EBITDA Margin</td>
+                            <td>24.6%</td>
+                            <td>10.6%</td>
+                            <td>4.1%</td>
+                            <td>14.9%</td>
+                        </tr>
+                        <tr>
+                            <td>YoY EBITDA Growth</td>
+                            <td class="positive">8%</td>
+                            <td class="positive">21%</td>
+                            <td>112%</td>
+                            <td class="positive">15%</td>
+                        </tr>
+                        <tr>
+                            <td>EBIT (₹ Mio)</td>
+                            <td>6,238</td>
+                            <td>136</td>
+                            <td>860</td>
+                            <td>7,233</td>
+                        </tr>
+                        <tr>
+                            <td>EBIT Margin</td>
+                            <td>19.7%</td>
+                            <td>2.9%</td>
+                            <td>3.2%</td>
+                            <td>11.5%</td>
+                        </tr>
+                        <tr>
+                            <td>PBT (₹ Mio)</td>
+                            <td>6,082</td>
+                            <td>-69</td>
+                            <td>735</td>
+                            <td>6,747</td>
+                        </tr>
+                        <tr>
+                            <td>PAT (Reported) (₹ Mio)</td>
+                            <td>4,101</td>
+                            <td>-60</td>
+                            <td>731</td>
+                            <td>4,772</td>
+                        </tr>
+                        <tr>
+                            <td>YoY PAT Growth</td>
+                            <td class="positive">13%</td>
+                            <td>N/A</td>
+                            <td>284%</td>
+                            <td class="positive">26%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="chart-container">
+                    <canvas id="consolidatedFinancialsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Balance Sheet Highlights - H1 FY26</h2>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 30,143 M</div>
+                            <div class="stat-label">Consolidated Gross Debt</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 28,901 M</div>
+                            <div class="stat-label">Consolidated Net Debt</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 27,345 M</div>
+                            <div class="stat-label">Cash & Cash Equivalents*</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">0.68x</div>
+                            <div class="stat-label">Net Debt/Equity</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 14px;">*Includes investments in Liquid funds and FDs of ₹ 27,345 Mio</p>
+                    
+                    <h4 style="margin-top: 20px;">Segment-wise Debt Position (₹ Mio)</h4>
+                    <table class="data-table" style="margin-top: 10px;">
+                        <tr>
+                            <th>Segment</th>
+                            <th>Gross Debt</th>
+                            <th>Cash & Equivalents</th>
+                            <th>Net Debt</th>
+                        </tr>
+                        <tr>
+                            <td>Healthcare Services</td>
+                            <td>21,660</td>
+                            <td>8,483</td>
+                            <td>13,177</td>
+                        </tr>
+                        <tr>
+                            <td>HealthCo</td>
+                            <td>4,254</td>
+                            <td>924</td>
+                            <td>3,330</td>
+                        </tr>
+                        <tr>
+                            <td>AHLL</td>
+                            <td>2,986</td>
+                            <td>1,160</td>
+                            <td>1,827</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td><strong>Consolidated</strong></td>
+                            <td><strong>30,143</strong></td>
+                            <td><strong>10,567</strong></td>
+                            <td><strong>19,576</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">IND AS 116 Impact - H1 FY26</h2>
+                    </div>
+                    <div class="grid-2" style="margin-top: 20px; gap: 20px;">
+                        <div>
+                            <h4 style="margin-bottom: 10px; color: var(--dark-accent-blue);">Balance Sheet Impact</h4>
+                            <div class="stat-box" style="margin-bottom: 15px;">
+                                <div class="stat-label">Right of Use Asset</div>
+                                <div class="stat-value">₹ 24,873 M</div>
+                            </div>
+                            <div class="stat-box" style="margin-bottom: 15px;">
+                                <div class="stat-label">Lease Liabilities</div>
+                                <div class="stat-value">₹ 26,461 M</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Equity Impact</div>
+                                <div class="stat-value">₹ 3,052 M</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 10px; color: var(--dark-accent-blue);">P&L Impact (Consolidated)</h4>
+                            <div class="stat-box" style="margin-bottom: 15px;">
+                                <div class="stat-label">EBITDA Increase</div>
+                                <div class="stat-value">₹ 1,338 M</div>
+                            </div>
+                            <div class="stat-box" style="margin-bottom: 15px;">
+                                <div class="stat-label">EBIT Decrease</div>
+                                <div class="stat-value">₹ 444 M</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Finance Charge</div>
+                                <div class="stat-value">₹ 783 M</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 14px;">Note: IND AS 116 transition impact on equity (net of tax) as on Apr 01, 2019 was ₹3,052 M</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Business Segments Tab -->
+        <div class="tab-content" id="segments" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Healthcare Services Performance</h2>
+                    <span class="card-subtitle">Core Hospital Business - 45 Owned Hospitals</span>
+                </div>
+                <div class="grid-3">
+                    <div class="stat-box">
+                        <div class="stat-value">45</div>
+                        <div class="stat-label">Owned Hospitals</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">8,050</div>
+                        <div class="stat-label">Operating Beds</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">69%</div>
+                        <div class="stat-label">Occupancy Rate (Q2)</div>
+                    </div>
+                </div>
+                
+                <table class="data-table" style="margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Q2 FY26</th>
+                            <th>Q2 FY25</th>
+                            <th>YoY Change</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Revenue (₹ Mio)</td>
+                            <td>31,690</td>
+                            <td>29,032</td>
+                            <td class="positive">+9%</td>
+                        </tr>
+                        <tr>
+                            <td>EBITDA (₹ Mio)</td>
+                            <td>7,810</td>
+                            <td>7,220</td>
+                            <td class="positive">+8%</td>
+                        </tr>
+                        <tr>
+                            <td>EBITDA Margin</td>
+                            <td>24.6%</td>
+                            <td>24.9%</td>
+                            <td class="negative">-22 bps</td>
+                        </tr>
+                        <tr>
+                            <td>PAT (₹ Mio)</td>
+                            <td>4,101</td>
+                            <td>3,643</td>
+                            <td class="positive">+13%</td>
+                        </tr>
+                        <tr>
+                            <td>Avg Revenue per IP Patient</td>
+                            <td>₹ 173,318</td>
+                            <td>₹ 159,379</td>
+                            <td class="positive">+9%</td>
+                        </tr>
+                        <tr>
+                            <td>Inpatient Volume</td>
+                            <td>162,928</td>
+                            <td>159,968</td>
+                            <td class="positive">+2%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="grid-2" style="margin-top: 20px; gap: 30px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Inpatient Specialty Mix - H1 FY26</h4>
+                        <div class="chart-container">
+                            <canvas id="specialtyMixChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px;">Payor Mix - H1 FY26</h4>
+                        <div class="chart-container">
+                            <canvas id="payorMixChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Apollo Health & Lifestyle Ltd (AHLL)</h2>
+                        <span class="card-subtitle">Diagnostics & Retail Health</span>
+                    </div>
+                    <p><strong>Out-of-Hospital Care:</strong> Outpatient Clinics, Diagnostics, Day Surgery centers, Single Specialty Facilities</p>
+                    
+                    <div class="stats-container" style="margin-top: 15px;">
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 4,739 M</div>
+                            <div class="stat-label">Q2 FY26 Revenue</div>
+                            <div class="stat-change positive">+17% YoY</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 500 M</div>
+                            <div class="stat-label">Q2 FY26 EBITDA</div>
+                            <div class="stat-change positive">+21% YoY</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">10.6%</div>
+                            <div class="stat-label">EBITDA Margin</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">Business Lines - H1 FY26 Performance</h4>
+                    <table class="data-table" style="margin-top: 10px;">
+                        <thead>
+                            <tr>
+                                <th>Business Line</th>
+                                <th>Revenue (₹ Mio)</th>
+                                <th>Growth YoY</th>
+                                <th>EBITDA Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Primary Care</td>
+                                <td>2,377</td>
+                                <td class="positive">+16%</td>
+                                <td>16.9%</td>
+                            </tr>
+                            <tr>
+                                <td>Diagnostics</td>
+                                <td>3,352</td>
+                                <td class="positive">+34%</td>
+                                <td>10.1%</td>
+                            </tr>
+                            <tr>
+                                <td>Specialty Care</td>
+                                <td>3,767</td>
+                                <td class="positive">+7%</td>
+                                <td>11.9%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="expansion-plan" style="margin-top: 15px;">
+                        <div class="expansion-card">
+                            <h4>Primary Care</h4>
+                            <p>Apollo Clinic, Apollo Dialysis, Apollo Sugar, Apollo Dental</p>
+                            <p><strong>3 New Clinics & 15 New Dialysis Centres</strong> added in H1 FY26</p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Diagnostics</h4>
+                            <p>111 Labs, 2,300+ Collection Centres, 3,700+ Pick-up Points</p>
+                            <p><strong>Wellness segment volume grew by 31% YoY</strong> in H1 FY26</p>
+                        </div>
+                        <div class="expansion-card">
+                            <h4>Specialty Care</h4>
+                            <p>Apollo Spectra, Apollo Fertility, Cradle</p>
+                            <p><strong>Revenue Growth:</strong> 7% YoY (H1 FY26)</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Apollo HealthCo Ltd</h2>
+                        <span class="card-subtitle">Digital Health & Pharmacy Distribution - India's Largest Omni-channel Healthcare Platform</span>
+                    </div>
+                    
+                    <div class="grid-2" style="margin-top: 15px; gap: 15px;">
+                        <div>
+                            <h4 style="color: var(--dark-accent-blue);">Apollo 24/7 Digital Platform</h4>
+                            <p><strong>44 Mn+</strong> Registered Users</p>
+                            <p><strong>9.5 Lakh</strong> Daily Active Users</p>
+                            <p><strong>16,000+</strong> Daily Consultations</p>
+                            <p><strong>₹ 7,230 Cr</strong> Platform GMV (Q2 FY26)</p>
+                            <p><strong>30% YoY</strong> Growth in Online Pharma Transactions</p>
+                        </div>
+                        <div>
+                            <h4 style="color: var(--dark-accent-blue);">Apollo Pharmacy Platform</h4>
+                            <p><strong>6,928</strong> Operating Stores</p>
+                            <p><strong>~1,200+</strong> Cities/Towns across 22 States</p>
+                            <p><strong>~9.1 Lakh</strong> Daily Customers</p>
+                            <p><strong>15.2%</strong> Private/Generic Label Sales</p>
+                            <p><strong>12% YoY</strong> Growth in Offline Transactions</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-container" style="margin-top: 15px;">
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 26,606 M</div>
+                            <div class="stat-label">Q2 FY26 Revenue</div>
+                            <div class="stat-change positive">+17% YoY</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">₹ 1,102 M</div>
+                            <div class="stat-label">Q2 FY26 EBITDA</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">4.1%</div>
+                            <div class="stat-label">EBITDA Margin</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">Composite Scheme - Proposed Restructuring</h4>
+                    <p style="margin-top: 10px; font-size: 14px;">Board approved composite scheme on June 30, 2025 to demerge Omnichannel pharmacy distribution & Apollo 24/7 digital platform into NewCo, followed by amalgamation of Apollo HealthCo and Keimed into NewCo.</p>
+                    <p style="margin-top: 5px; font-size: 14px;"><strong>Expected listing by Q4 FY27</strong> post all approvals. NewCo to become an 'Indian Owned and Controlled Company' (IOCC).</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Expansion Plan Tab -->
+        <div class="tab-content" id="expansion" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Healthcare Services Expansion Plan</h2>
+                    <span class="card-subtitle">Adding 4,400 capacity beds (~3,600 census beds) over next 5 years</span>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-value">9,483</div>
+                        <div class="stat-label">Current Census Beds</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">13,100</div>
+                        <div class="stat-label">Post-Expansion Census Beds</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">₹ 8,300 Cr</div>
+                        <div class="stat-label">Total Project Cost</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">₹ 5,800 Cr</div>
+                        <div class="stat-label">Balance to be Spent</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Expected Commissioning: FY26 - FY27</h3>
+                <div class="expansion-plan">
+                    <div class="expansion-card">
+                        <h4>Royal Mudhol, Pune</h4>
+                        <p><strong>Nature:</strong> Hospital Asset Acquisition</p>
+                        <p><strong>Beds:</strong> 384 Total (305 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 665 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Sonarpur, Kolkata</h4>
+                        <p><strong>Nature:</strong> Hospital Asset Acquisition</p>
+                        <p><strong>Beds:</strong> 270 Total (220 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 310 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Gachibowli, Hyderabad</h4>
+                        <p><strong>Nature:</strong> Greenfield - Asset Light</p>
+                        <p><strong>Beds:</strong> 375 Total (300 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 550 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Gurgaon, NCR</h4>
+                        <p><strong>Nature:</strong> Hospital Asset Acquisition</p>
+                        <p><strong>Beds:</strong> 480 Total (400 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 1,210 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Defence Colony, Delhi</h4>
+                        <p><strong>Nature:</strong> Greenfield - Asset Light</p>
+                        <p><strong>Beds:</strong> 42 Total (27 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 55 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Sarjapur (Acquisition)</h4>
+                        <p><strong>Nature:</strong> Acquisition - Leased facility</p>
+                        <p><strong>Beds:</strong> 180 Total (150 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 200 Cr</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Expected Commissioning: FY29 - FY30</h3>
+                <div class="expansion-plan">
+                    <div class="expansion-card">
+                        <h4>Worli, Mumbai</h4>
+                        <p><strong>Nature:</strong> Greenfield</p>
+                        <p><strong>Beds:</strong> 575 Total (500 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 1,315 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Sarjapur (Greenfield)</h4>
+                        <p><strong>Nature:</strong> Greenfield</p>
+                        <p><strong>Beds:</strong> 500 Total (400 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 944 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>OMR, Chennai</h4>
+                        <p><strong>Nature:</strong> Greenfield</p>
+                        <p><strong>Beds:</strong> 600 Total (500 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 945 Cr</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Varanasi, U.P</h4>
+                        <p><strong>Nature:</strong> Greenfield</p>
+                        <p><strong>Beds:</strong> 400 Total (300 Census)</p>
+                        <p><strong>Project Cost:</strong> ₹ 640 Cr</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background-color: var(--dark-bg-secondary); border-radius: var(--radius);">
+                    <h4 style="color: var(--dark-accent-yellow); margin-bottom: 10px;">Expansion Strategy</h4>
+                    <p>Continue to evaluate bolt-on acquisitions in select Tier-1 cities & Metros. Focus on brownfield expansions in existing high-performing facilities and greenfield projects in strategic growth markets.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Regional Performance Tab -->
+        <div class="tab-content" id="regional" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Regional Operational Performance - H1 FY26</h2>
+                    <span class="card-subtitle">Metro vs Non-Metro Performance Comparison</span>
+                </div>
+                
+                <div class="regional-grid">
+                    <div class="regional-card">
+                        <div class="regional-header">
+                            <h3 class="regional-title">Metro Cities</h3>
+                            <span class="card-subtitle">6 Cities</span>
+                        </div>
+                        <div class="stats-container">
+                            <div class="stat-box">
+                                <div class="stat-value">4,630</div>
+                                <div class="stat-label">Operating Beds</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">70%</div>
+                                <div class="stat-label">Occupancy</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">₹ 205,257</div>
+                                <div class="stat-label">Avg Revenue/IP</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">31%</div>
+                                <div class="stat-label">ROCE</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 14px;">Includes: Chennai, Hyderabad, Bangalore, Mumbai, Kolkata, Delhi</p>
+                    </div>
+                    
+                    <div class="regional-card">
+                        <div class="regional-header">
+                            <h3 class="regional-title">Non-Metro Cities</h3>
+                            <span class="card-subtitle">Tier 1 & 2 Cities</span>
+                        </div>
+                        <div class="stats-container">
+                            <div class="stat-box">
+                                <div class="stat-value">3,420</div>
+                                <div class="stat-label">Operating Beds</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">63%</div>
+                                <div class="stat-label">Occupancy</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">₹ 124,364</div>
+                                <div class="stat-label">Avg Revenue/IP</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">27%</div>
+                                <div class="stat-label">ROCE</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 14px;">Includes: Ahmedabad, Bhubaneshwar, Lucknow, Indore, Madurai, Trichy, Nashik, etc.</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="margin-top: 20px;">
+                    <canvas id="regionalComparisonChart"></canvas>
+                </div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Key Regional Highlights - Q2 FY26</h3>
+                <div class="expansion-plan">
+                    <div class="expansion-card">
+                        <h4>Chennai (Tamil Nadu)</h4>
+                        <p><strong>Operating Beds:</strong> 2,066</p>
+                        <p><strong>Occupancy:</strong> 63%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 205,263</p>
+                        <p><strong>Revenue Growth:</strong> +8.9% YoY</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Hyderabad (AP & Telangana)</h4>
+                        <p><strong>Operating Beds:</strong> 1,290</p>
+                        <p><strong>Occupancy:</strong> 68%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 185,203</p>
+                        <p><strong>Revenue Growth:</strong> +14.5% YoY</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Bangalore (Karnataka)</h4>
+                        <p><strong>Operating Beds:</strong> 781</p>
+                        <p><strong>Occupancy:</strong> 70%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 175,034</p>
+                        <p><strong>Revenue Growth:</strong> +8.1% YoY</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Kolkata (Eastern Region)</h4>
+                        <p><strong>Operating Beds:</strong> 1,818</p>
+                        <p><strong>Occupancy:</strong> 79%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 148,337</p>
+                        <p><strong>Revenue Growth:</strong> +7.8% YoY</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Mumbai (Western Region)</h4>
+                        <p><strong>Operating Beds:</strong> 888</p>
+                        <p><strong>Occupancy:</strong> 60%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 155,325</p>
+                        <p><strong>Revenue Growth:</strong> +12.7% YoY</p>
+                    </div>
+                    <div class="expansion-card">
+                        <h4>Delhi (Northern Region)</h4>
+                        <p><strong>Operating Beds:</strong> 1,207</p>
+                        <p><strong>Occupancy:</strong> 72%</p>
+                        <p><strong>Avg Revenue/IP:</strong> ₹ 162,510</p>
+                        <p><strong>Revenue Growth:</strong> +8.8% YoY</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 Apollo Hospitals Enterprise Ltd, All Rights Reserved</p>
+            <p style="margin-top: 10px;">Registered Office: 19, Bishop Gardens, Raja Annamalajouram, Chennai - 600 028 | General Office: "Ali Towers" III Floor, #65, Greams Road, Chennai - 600 006</p>
+            <p style="margin-top: 5px;">Email: investor.relations@apollohospitals.com | Website: www.apollohospitals.com</p>
+            <p style="margin-top: 15px; font-size: 12px;">This dashboard is based on the Investor Presentation dated 06th November 2025. Data is for informational purposes only.</p>
+            <p style="margin-top: 5px; font-size: 12px;">CMP as of December 23, 2025: ₹7,074 | BSE: 508869 | NSE: APOLLOHOSP</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            themeToggle.classList.toggle('active');
+            body.classList.toggle('light-theme');
+            
+            // Update charts when theme changes
+            updateChartThemes();
+        });
+        
+        // Tab Navigation
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(content => {
+                    content.style.display = 'none';
+                    content.classList.remove('active');
+                });
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const activeContent = document.getElementById(tabId);
+                activeContent.style.display = 'block';
+                activeContent.classList.add('active');
+            });
+        });
+        
+        // Period Selector (Q2 vs H1)
+        const periodButtons = document.querySelectorAll('.period-btn');
+        const periodContents = document.querySelectorAll('.period-content');
+        
+        periodButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const period = button.getAttribute('data-period');
+                
+                // Remove active class from all buttons and hide contents
+                periodButtons.forEach(btn => btn.classList.remove('active'));
+                periodContents.forEach(content => {
+                    content.style.display = 'none';
+                    content.classList.remove('active');
+                });
+                
+                // Add active class to clicked button and show corresponding content
+                button.classList.add('active');
+                const activeContent = document.getElementById(`${period}-snapshot`);
+                activeContent.style.display = 'block';
+                activeContent.classList.add('active');
+            });
+        });
+        
+        // CMP vs NAV Calculation
+        const cmpValue = document.getElementById('cmpValue');
+        const navValue = document.getElementById('navValue');
+        const valuationStatus = document.getElementById('valuationStatus');
+        
+        function calculateValuation() {
+            // Extract numeric values from text
+            const cmp = parseFloat(cmpValue.textContent.replace('₹ ', '').replace(/,/g, ''));
+            const nav = parseFloat(navValue.textContent.replace('₹ ', '').replace(/,/g, ''));
+            
+            const premiumDiscount = ((cmp - nav) / nav) * 100;
+            
+            // Update status
+            if (premiumDiscount > 15) {
+                valuationStatus.className = 'valuation-status status-premium';
+                valuationStatus.textContent = `Trading at ${premiumDiscount.toFixed(1)}% Premium`;
+            } else if (premiumDiscount < -15) {
+                valuationStatus.className = 'valuation-status status-discount';
+                valuationStatus.textContent = `Trading at ${Math.abs(premiumDiscount).toFixed(1)}% Discount`;
+            } else if (premiumDiscount > 5) {
+                valuationStatus.className = 'valuation-status status-premium';
+                valuationStatus.textContent = `Trading at ${premiumDiscount.toFixed(1)}% Premium`;
+            } else if (premiumDiscount < -5) {
+                valuationStatus.className = 'valuation-status status-discount';
+                valuationStatus.textContent = `Trading at ${Math.abs(premiumDiscount).toFixed(1)}% Discount`;
+            } else {
+                valuationStatus.className = 'valuation-status status-fair';
+                valuationStatus.textContent = `Trading at Fair Value (${premiumDiscount.toFixed(1)}%)`;
+            }
+        }
+        
+        // Initialize calculation
+        calculateValuation();
+        
+        // Chart Configurations
+        let revenueChartQ2, revenueChartH1, consolidatedFinancialsChart, specialtyMixChart, payorMixChart, regionalComparisonChart;
+        
+        function getChartColors() {
+            const isLightTheme = body.classList.contains('light-theme');
+            
+            if (isLightTheme) {
+                return {
+                    background: 'rgba(16, 185, 129, 0.2)',
+                    border: 'rgb(16, 185, 129)',
+                    grid: 'rgba(203, 213, 225, 0.5)',
+                    text: '#475569',
+                    pointBackground: 'rgb(16, 185, 129)'
+                };
+            } else {
+                return {
+                    background: 'rgba(59, 130, 246, 0.2)',
+                    border: 'rgb(59, 130, 246)',
+                    grid: 'rgba(148, 163, 184, 0.5)',
+                    text: '#cbd5e1',
+                    pointBackground: 'rgb(59, 130, 246)'
+                };
+            }
+        }
+        
+        function initializeCharts() {
+            const colors = getChartColors();
+            
+            // Q2 Revenue Chart
+            const ctxQ2 = document.getElementById('revenueChartQ2').getContext('2d');
+            if (revenueChartQ2) revenueChartQ2.destroy();
+            
+            revenueChartQ2 = new Chart(ctxQ2, {
+                type: 'bar',
+                data: {
+                    labels: ['Healthcare Services', 'Digital Health & Pharmacy', 'Diagnostics & Retail Health'],
+                    datasets: [{
+                        label: 'Revenue (₹ Mio) - Q2 FY26',
+                        data: [31690, 26606, 4739],
+                        backgroundColor: [colors.background, colors.background, colors.background],
+                        borderColor: [colors.border, colors.border, colors.border],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: colors.text }
+                        },
+                        datalabels: {
+                            color: colors.text,
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value, context) {
+                                return '₹' + (value/1000).toFixed(0) + 'K';
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: colors.grid },
+                            ticks: { 
+                                color: colors.text,
+                                callback: function(value) {
+                                    return '₹' + (value/1000).toFixed(0) + 'K';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            
+            // H1 Revenue Chart
+            const ctxH1 = document.getElementById('revenueChartH1').getContext('2d');
+            if (revenueChartH1) revenueChartH1.destroy();
+            
+            revenueChartH1 = new Chart(ctxH1, {
+                type: 'bar',
+                data: {
+                    labels: ['Healthcare Services', 'Digital Health & Pharmacy', 'Diagnostics & Retail Health'],
+                    datasets: [{
+                        label: 'Revenue (₹ Mio) - H1 FY26',
+                        data: [61042, 51324, 9090],
+                        backgroundColor: [colors.background, colors.background, colors.background],
+                        borderColor: [colors.border, colors.border, colors.border],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: colors.text }
+                        },
+                        datalabels: {
+                            color: colors.text,
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value, context) {
+                                return '₹' + (value/1000).toFixed(0) + 'K';
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: colors.grid },
+                            ticks: { 
+                                color: colors.text,
+                                callback: function(value) {
+                                    return '₹' + (value/1000).toFixed(0) + 'K';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            
+            // Consolidated Financials Chart
+            const ctxConsolidated = document.getElementById('consolidatedFinancialsChart').getContext('2d');
+            if (consolidatedFinancialsChart) consolidatedFinancialsChart.destroy();
+            
+            consolidatedFinancialsChart = new Chart(ctxConsolidated, {
+                type: 'line',
+                data: {
+                    labels: ['Revenue', 'EBITDA', 'EBIT', 'PAT'],
+                    datasets: [{
+                        label: 'Q2 FY25 (₹ Mio)',
+                        data: [55893, 8155, 6310, 3738],
+                        borderColor: 'rgba(251, 191, 36, 0.8)',
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        pointBackgroundColor: '#fbbf24',
+                        pointRadius: 6
+                    }, {
+                        label: 'Q2 FY26 (₹ Mio)',
+                        data: [63035, 9412, 7233, 4772],
+                        borderColor: colors.border,
+                        backgroundColor: colors.background,
+                        borderWidth: 3,
+                        tension: 0.2,
+                        pointBackgroundColor: colors.pointBackground,
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: colors.text }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: colors.grid },
+                            ticks: { 
+                                color: colors.text,
+                                callback: function(value) {
+                                    return '₹' + (value/1000).toFixed(0) + 'K';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        }
+                    }
+                }
+            });
+            
+            // Specialty Mix Chart
+            const ctxSpecialty = document.getElementById('specialtyMixChart').getContext('2d');
+            if (specialtyMixChart) specialtyMixChart.destroy();
+            
+            specialtyMixChart = new Chart(ctxSpecialty, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cardio', 'Onco', 'Neuro', 'Ortho', 'Gastro', 'Internal Med', 'Others', 'Gen Surg', 'Obs&Gynac', 'Nephro', 'Uro', 'Transplts', 'Paed'],
+                    datasets: [{
+                        data: [8, 10, 10, 19, 17, 8, 5, 4, 4, 3, 3, 3, 6],
+                        backgroundColor: [
+                            '#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4', 
+                            '#84cc16', '#f97316', '#6366f1', '#ec4899', '#14b8a6', '#f43f5e', '#a855f7'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { 
+                                color: colors.text,
+                                boxWidth: 12,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Payor Mix Chart
+            const ctxPayor = document.getElementById('payorMixChart').getContext('2d');
+            if (payorMixChart) payorMixChart.destroy();
+            
+            payorMixChart = new Chart(ctxPayor, {
+                type: 'pie',
+                data: {
+                    labels: ['Self Pay', 'Insurance', 'PSU & Govt', 'IPS'],
+                    datasets: [{
+                        data: [41, 45, 9, 5],
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { 
+                                color: colors.text,
+                                boxWidth: 15,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Regional Comparison Chart
+            const ctxRegional = document.getElementById('regionalComparisonChart').getContext('2d');
+            if (regionalComparisonChart) regionalComparisonChart.destroy();
+            
+            regionalComparisonChart = new Chart(ctxRegional, {
+                type: 'bar',
+                data: {
+                    labels: ['Chennai', 'Hyderabad', 'Bangalore', 'Kolkata', 'Mumbai', 'Delhi'],
+                    datasets: [
+                        {
+                            label: 'Operating Beds',
+                            data: [2066, 1290, 781, 1818, 888, 1207],
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Occupancy %',
+                            data: [63, 68, 70, 79, 60, 72],
+                            backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                            borderColor: 'rgb(16, 185, 129)',
+                            borderWidth: 1,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: colors.text }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Operating Beds',
+                                color: colors.text
+                            },
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Occupancy %',
+                                color: colors.text
+                            },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: colors.text },
+                            min: 0,
+                            max: 100
+                        },
+                        x: {
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateChartThemes() {
+            initializeCharts();
+        }
+        
+        // Initialize all charts on page load
+        window.addEventListener('DOMContentLoaded', initializeCharts);
+        
+        // Update CMP and NAV values (simulating real-time updates)
+        function updateMarketData() {
+            // In a real application, this would fetch data from an API
+            const randomChange = (Math.random() - 0.5) * 20;
+            const newCMP = 7074 + randomChange;
+            
+            cmpValue.textContent = `₹ ${newCMP.toFixed(0)}`;
+            calculateValuation();
+        }
+        
+        // Update market data every 30 seconds
+        setInterval(updateMarketData, 30000);
+        
+        // Add hover effects to stat boxes
+        document.querySelectorAll('.stat-box').forEach(box => {
+            box.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.2)';
+            });
+            
+            box.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'var(--shadow)';
+            });
+        });
+    </script>
+</body>
+</html>
